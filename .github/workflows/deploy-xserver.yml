@@ -64,7 +64,7 @@ jobs:
         if: steps.check.outputs.ready == 'true'
         run: |
           rsync -rlz --checksum --info=stats2 \
-            --exclude='.git/' --exclude='.github/' \
+            --exclude='.git/' --exclude='.github/' --exclude='ai-reports/' \
             --exclude='CLAUDE.md' --exclude='README.md' \
             -e "ssh -p 10022 -i ~/.ssh/xserver" \
             ./ "$XSERVER_USER@$XSERVER_HOST:$XSERVER_DIR/"
