@@ -23,5 +23,20 @@ $('more').style.display=a.length>shown?'block':'none';$('count').textContent=a.l
 if(rs)rs.onchange=()=>{wards();shown=30;render();};
 const hs=location.hash.match(/^#(t[0-5])$/);if(hs){so.value=hs[1];}
 addEventListener('hashchange',()=>{const h=location.hash.match(/^#(t[0-5])$/);if(h){so.value=h[1];shown=30;render();}});
-[q,so,wd].forEach(x=>x&&(x.oninput=x.onchange=()=>{shown=30;render();}));$('more').onclick=()=>{shown+=30;render();};render();
+// 検索欄のフォーカスが外れた時に、押しかけのリンクを再生成しない。
+// タッチ開始後のスクロールや並べ替えで、別の町に移った押下を無効にする。
+let pressedCard;
+list.addEventListener('pointerdown', e=>{
+  if(e.isPrimary) pressedCard=e.target.closest('a.card');
+});
+list.addEventListener('pointercancel', ()=>{pressedCard=null;});
+list.addEventListener('click', e=>{
+  const card=e.target.closest('a.card');
+  if(e.detail && pressedCard && card && card!==pressedCard) e.preventDefault();
+  pressedCard=null;
+}, true);
+const refilter=()=>{shown=30;render();};
+if(q)q.oninput=refilter;
+[so,wd].forEach(x=>{if(x)x.onchange=refilter;});
+$('more').onclick=()=>{shown+=30;render();};render();
 })();
