@@ -1,0 +1,11 @@
+# 開運の町ランキングリサーチ｜全国47都道府県の町丁目を地図で検索
+
+> 全国の町丁目を町名・市区町村・地図から探し、開運スコアと内訳を確認できます。金運や縁結びなど、関心のある項目で並べ替えて町を比較できます。
+
+## 使い方とよくある質問
+
+- [よくある質問](https://kaiun.nigihayahi03.com/#faq)
+- [町名で検索](https://kaiun.nigihayahi03.com/#q)
+- [地図で探す](https://kaiun.nigihayahi03.com/#kmapbox)
+- [スコアの見方](https://kaiun.nigihayahi03.com/about.html)
+- [ランキングを見る](https://kaiun.nigihayahi03.com/ranking.html)
