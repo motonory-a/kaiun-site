@@ -8,12 +8,25 @@ await p.route('**/*',r=>{
  let path=new URL(r.request().url()).pathname.slice(1)
  if(!r.request().url().startsWith('https://local.test/'))return r.abort()
  if(!path)path='index.html'
- if(path==='about.html'||path==='ranking.html')return r.fulfill({contentType:'text/html',body:'<p>next</p>'})
+ if(path==='about.html')return r.fulfill({contentType:'text/html',body:'<p>next</p>'})
  if(path==='assets/towns.json'){requests.push(path);return r.fulfill({path:'assets/towns-0.json'})}
  if(path.includes('towns')){requests.push(path);if(offline&&path.includes('-1.'))return r.fulfill({status:503,body:''})}
  return fs.existsSync(path)&&fs.statSync(path).isFile()?r.fulfill({path}):r.abort()
 })
 const fails=[],check=(x,name)=>{if(!x)fails.push(name)}
+await p.setViewportSize({width:393,height:852})
+await p.goto('https://local.test/ranking.html#t1')
+await p.waitForSelector('#list a')
+assert.equal(await p.inputValue('#sort'),'t1')
+await p.selectOption('#rg','0');await p.waitForSelector('#list a')
+await p.selectOption('#sort','t2');await p.fill('#q','神田')
+const snapshot=()=>p.evaluate(()=>['rg','q','sort'].map(k=>document.getElementById(k).value).concat(document.querySelector('#count').textContent,document.querySelector('#list a').pathname))
+const before=await snapshot()
+assert.equal(before[4],'/chiyoda/t095.html')
+await p.goto('https://local.test/about.html');await p.goBack();await p.waitForSelector('#list a')
+assert.deepEqual(await snapshot(),before)
+await p.evaluate(()=>location.hash='t3')
+await p.waitForFunction(()=>document.querySelector('#sort').value==='t3')
 for(const width of [320,393,1280])for(const size of [1,1.5]){
  await p.setViewportSize({width,height:width===320?568:width===393?852:800})
  requests=[];await p.goto('https://local.test/');await p.waitForTimeout(130)

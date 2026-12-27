@@ -100,7 +100,7 @@ function restore(){
  if(saved){
   if(rs)rs.value=saved.region;
   q.value=saved.query;
-  so.value=hs?hs[1]:saved.sort;
+  if(Array.from(so.options).some(o=>o.value===saved.sort))so.value=saved.sort;else if(hs)so.value=hs[1];
  }
  if(rs?.value||saved||hs||!rs)load(saved);
 }
