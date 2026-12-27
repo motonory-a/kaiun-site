@@ -33,8 +33,16 @@ const refresh=()=>{draw();need(map.getBounds().pad(0.3)).then(draw)};map.on('zoo
 const sel=document.getElementById('kmode');if(sel)sel.onchange=()=>{mode=sel.value;draw();};
 const me=document.getElementById('kme');if(me)me.onclick=()=>{if(!navigator.geolocation){alert('この端末では現在地が使えません');return}me.textContent='…';navigator.geolocation.getCurrentPosition(p=>{map.setView([p.coords.latitude,p.coords.longitude],15);L.circleMarker([p.coords.latitude,p.coords.longitude],{radius:8,color:'#fff',weight:2,fillColor:'#1a73e8',fillOpacity:1}).addTo(map);me.textContent='📍';},()=>{me.textContent='📍';alert('現在地を取得できませんでした');},{timeout:10000});};
 const q=document.getElementById('kq'),sg=document.getElementById('ksg');
-if(q&&sg){q.onfocus=()=>loadAll();q.oninput=async()=>{const s=q.value.trim();if(s)await loadAll();if(q.value.trim()!==s)return;sg.textContent='';if(!s)return;D.filter(d=>(d.ward+d.town).includes(s)).sort((a,b)=>b.score-a.score).slice(0,8).forEach(d=>{const a=document.createElement('button');a.type='button';a.innerHTML=`${esc(d.ward)} <b>${esc(d.town)}</b> <small>${d.score}点</small>`;a.onclick=()=>{map.setView([d.lat,d.lng],16);sg.textContent='';q.value=d.ward+d.town;q.blur();setTimeout(()=>{let hit=null;layer.eachLayer(x=>{if(x.d===d)hit=x});openTown(d,hit||L.marker([d.lat,d.lng]));},400);};sg.append(a);});};}
+if(q&&sg){q.oninput=async()=>{const s=q.value.trim();if(s)await loadAll();if(q.value.trim()!==s)return;sg.textContent='';if(!s)return;D.filter(d=>(d.ward+d.town).includes(s)).sort((a,b)=>b.score-a.score).slice(0,8).forEach(d=>{const a=document.createElement('button');a.type='button';a.innerHTML=`${esc(d.ward)} <b>${esc(d.town)}</b> <small>${d.score}点</small>`;a.onclick=()=>{map.setView([d.lat,d.lng],16);sg.textContent='';q.value=d.ward+d.town;q.blur();setTimeout(()=>{let hit=null;layer.eachLayer(x=>{if(x.d===d)hit=x});openTown(d,hit||L.marker([d.lat,d.lng]));},400);};sg.append(a);});};}
 const h=location.hash.match(/^#@([\d.]+),([\d.]+)/);if(h){map.setView([+h[1],+h[2]],16);}
 const jp=document.getElementById('kjump');if(jp)jp.onchange=()=>{if(!jp.value)return;const [a,b]=jp.value.split(',');map.setView([+a,+b],13);jp.value='';};
-refresh();
+if(h)refresh();
+else {
+ const show=document.createElement('button');
+ show.type='button';show.className='btn sub';show.textContent='表示エリアの町を読み込む';
+ // Keep controls outside the absolutely positioned Leaflet viewport.
+ (el.closest('#kmapbox')||el).before(show);
+ show.onclick=()=>{show.remove();refresh()};
+ map.once('moveend',()=>show.remove());
+}
 })();
