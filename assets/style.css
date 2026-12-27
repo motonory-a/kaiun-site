@@ -682,3 +682,5 @@ footer a { color: #706153; }
   .nav a, .card, .btn { transition: none; }
   .card:hover { transform: none; }
 }
+
+#loadNational[hidden]{display:none!important}

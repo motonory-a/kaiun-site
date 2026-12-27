@@ -17,14 +17,20 @@ const list=$('list');if(!list)return;const q=$('q'),so=$('sort'),wd=$('ward'),rs
 const W23='千代田区,中央区,港区,新宿区,文京区,台東区,墨田区,江東区,品川区,目黒区,大田区,世田谷区,渋谷区,中野区,杉並区,豊島区,北区,荒川区,板橋区,練馬区,足立区,葛飾区,江戸川区'.split(',');const wk=d=>d.rg*1000+(d.rg==0?W23.indexOf(d.ward):+((d.url.match(/\/c(\d+)\//)||[0,999])[1]));
 function wards(){if(!wd)return;wd.length=1;const m=new Map();D.filter(d=>!rs||rs.value===''||d.rg==rs.value).forEach(d=>{if(!m.has(d.ward))m.set(d.ward,wk(d));});[...m.keys()].sort((a,b)=>m.get(a)-m.get(b)).forEach(w=>{const o=document.createElement('option');o.value=w;o.textContent=w;wd.append(o);});}
 function el(t,c,x){const e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e;}
-function render(){if(!ready)return;let a=D.filter(d=>(!rs||rs.value===''||d.rg==rs.value)&&(!wd||!wd.value||d.ward===wd.value)&&(!q.value||(d.ward+d.town).includes(q.value.trim())));const v=so.value;if(/^t\d$/.test(v)){const k=+v[1];a=[...a].sort((x,y)=>y.ty[k]-x.ty[k]||y.score-x.score);}list.textContent='';
+function render(){if(!ready)return;
+ // Save only this history entry's filters, never a copy of the town data.
+ const filters={region:rs?.value||'',ward:wd?.value||'',query:q.value,sort:so.value,shown};
+ try{history.replaceState({...history.state,townFilters:filters},'')}catch{}
+ let a=D.filter(d=>(!rs||rs.value===''||d.rg==rs.value)&&(!wd||!wd.value||d.ward===wd.value)&&(!q.value||(d.ward+d.town).includes(q.value.trim())));const v=so.value;if(/^t\d$/.test(v)){const k=+v[1];a=[...a].sort((x,y)=>y.ty[k]-x.ty[k]||y.score-x.score);}list.textContent='';
 a.slice(0,shown).forEach(d=>{const c=el('a','card');c.href=d.url;const r=el('div','row');const rk=el('span','rank',d.rank+'位');rk.append(el('small',null,RG[d.rg]+'・上位'+PCT(d.rank,d.rg)+'%'));const n=el('span','name',d.town);n.prepend(el('small',null,d.ward));const sc=el('span','score',String(d.score));sc.append(el('small',null,' 点'));r.append(rk,n,sc);c.append(r);const b=el('div','bar'),i=el('i');i.style.width=d.score+'%';b.append(i);c.append(b);const bd=el('div','badges');TN.map((t,j)=>[t,d.ty[j]]).filter(x=>x[1]>=2).sort((x,y)=>y[1]-x[1]).slice(0,3).forEach(([t,v])=>bd.append(el('span','luck',t+'★'.repeat(v))));c.append(bd);list.append(c);});
 $('more').style.display=a.length>shown?'block':'none';$('count').textContent=a.length.toLocaleString()+'件';if(!a.length)list.append(el('p','hint','条件に合う町が見つかりませんでした。町名の一部（例：「本町」）で探してみてください。'));}
 // Keep nationwide searches available without an automatic 20 MB request.
 let ready=false, request;
 const loadButton=el('button','btn sub','全国を読み込む（約20 MB）');
 loadButton.type='button';
+loadButton.id='loadNational';
 list.before(loadButton);
+loadButton.onclick=()=>load();
 $('count').setAttribute('role','status');
 function resetList(){
  ready=false;
@@ -35,7 +41,7 @@ function resetList(){
  loadButton.disabled=false;
  $('count').textContent='地域を選ぶか、全国を読み込んでください。';
 }
-async function load(){
+async function load(saved=null){
  request?.abort();
  const controller=request=new AbortController();
  resetList();
@@ -51,17 +57,20 @@ async function load(){
   if(!Array.isArray(rows)||!rows.length||rows.some(r=>r.length!==9||(region&&r[8]!=region)))throw Error('invalid region');
   D=decode(rows);
   wards();
-  if(wd)wd.disabled=false;
+  if(wd){
+   wd.disabled=false;
+   if(saved?.ward && Array.from(wd.options).some(o=>o.value===saved.ward))wd.value=saved.ward;
+  }
   loadButton.hidden=true;
   ready=true;
-  shown=30;
+  shown=saved?.shown||30;
   render();
  }catch(e){
   if(controller!==request)return;
   resetList();
   $('count').textContent='読み込めませんでした。';
   const retry=el('button','btn sub','再試行');
-  retry.onclick=load;
+  retry.onclick=()=>load(saved);
   list.append(retry);
  }
 }
@@ -85,5 +94,17 @@ list.addEventListener('click', e=>{
 const refilter=()=>{shown=30;render();};
 if(q)q.oninput=refilter;
 [so,wd].forEach(x=>{if(x)x.onchange=refilter;});
-$('more').onclick=()=>{shown+=30;render();};if(rs?.value||hs||!rs)load();
+$('more').onclick=()=>{shown+=30;render();};
+function restore(){
+ const saved=history.state?.townFilters;
+ if(saved){
+  if(rs)rs.value=saved.region;
+  q.value=saved.query;
+  so.value=hs?hs[1]:saved.sort;
+ }
+ if(rs?.value||saved||hs||!rs)load(saved);
+}
+addEventListener('pageshow',e=>{
+ if(!e.persisted)setTimeout(restore,0);
+});
 })();

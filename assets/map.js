@@ -40,7 +40,8 @@ if(h)refresh();
 else {
  const show=document.createElement('button');
  show.type='button';show.className='btn sub';show.textContent='表示エリアの町を読み込む';
- el.before(show);
+ // Keep controls outside the absolutely positioned Leaflet viewport.
+ (el.closest('#kmapbox')||el).before(show);
  show.onclick=()=>{show.remove();refresh()};
  map.once('moveend',()=>show.remove());
 }
